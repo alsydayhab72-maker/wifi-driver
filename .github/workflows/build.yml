@@ -11,7 +11,8 @@ jobs:
         run: |
           mkdir -p src/drivers/net/wireless/mediatek/mt7601u
           mkdir -p src/net/mac80211
-          git clone --depth=1 --branch v6.12 --filter=blob:none --sparse https://kernel.org linux-src
+          REPO="https://github.com"
+          git clone --depth=1 --branch v6.12 --filter=blob:none --sparse "$REPO" linux-src
           cd linux-src
           git sparse-checkout set drivers/net/wireless/mediatek/mt7601u net/mac80211
           cp -r drivers/net/wireless/mediatek/mt7601u/* ../src/drivers/net/wireless/mediatek/mt7601u/
@@ -27,7 +28,7 @@ jobs:
           path: src/
 
       - name: Build Module
-        uses: feicong/android-kernel-build-action@v1
+        uses: feicong/android-kernel-build@v2
         with:
           tag: android16-6.12
           arch: aarch64
