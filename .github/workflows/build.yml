@@ -1,0 +1,34 @@
+name: Build MT7601U
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get Driver Source
+        run: |
+          mkdir -p src/drivers/net/wireless/mediatek/mt7601u
+          mkdir -p src/net/mac80211
+          git clone --depth=1 --branch v6.12 --filter=blob:none --sparse https://kernel.org linux-src
+          cd linux-src
+          git sparse-checkout set drivers/net/wireless/mediatek/mt7601u net/mac80211
+          cp -r drivers/net/wireless/mediatek/mt7601u/* ../src/drivers/net/wireless/mediatek/mt7601u/
+          cp -r net/mac80211/* ../src/net/mac80211/
+          cd ..
+          printf "obj-m += net/mac80211/\nobj-m += drivers/net/wireless/mediatek/mt7601u/\n" > src/Makefile
+          printf "CONFIG_MAC80211=m\nCONFIG_MT7601U=m\n" > src/defconfig
+
+      - name: Upload Source
+        uses: actions/upload-artifact@v4
+        with:
+          name: mt7601u-src
+          path: src/
+
+      - name: Build Module
+        uses: feicong/android-kernel-build-action@v1
+        with:
+          tag: android16-6.12
+          arch: aarch64
+          module-path: mt7601u-src
